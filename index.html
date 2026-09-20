@@ -1048,7 +1048,7 @@ function renderWeeklyInfo(lastGrant) {
   const d = new Date(lastGrant);
   const nextDate = new Date(d);
   nextDate.setDate(nextDate.getDate() + 7);
-  const opts = { month: 'numeric', day: 'numeric' };
+  const opts = { month: 'numeric', day: 'numeric', weekday: 'short' };
   document.getElementById('weekly-info-text').textContent =
     `今週の週間チケット（40枚）は付与済みです。次回付与: ${nextDate.toLocaleDateString('ja-JP', opts)}(日)`;
 }
