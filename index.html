@@ -256,6 +256,102 @@
     padding: 3px 10px;
   }
 
+  /* 自由入力（15分単位） */
+  .custom-request {
+    margin-top: 16px;
+    background: var(--kid-card);
+    border: 2px solid rgba(124,111,224,0.3);
+    border-radius: var(--radius-lg);
+    padding: 18px 16px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .custom-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--kid-sub);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .custom-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .step-btn {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    border: 2px solid rgba(124,111,224,0.5);
+    background: rgba(124,111,224,0.15);
+    color: var(--kid-text);
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .step-btn:active:not(:disabled) { transform: scale(0.88); background: rgba(124,111,224,0.35); }
+  .custom-input-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    min-width: 130px;
+  }
+  .custom-input {
+    width: 96px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--kid-gold);
+    border-radius: 0;
+    color: var(--kid-gold);
+    font-family: inherit;
+    font-size: 38px;
+    font-weight: 900;
+    text-align: center;
+    padding: 0 0 2px;
+    outline: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .custom-input::-webkit-outer-spin-button,
+  .custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .custom-unit {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--kid-gold2);
+  }
+  .custom-summary {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--kid-accent2);
+    margin: 12px 0 14px;
+    min-height: 1.4em;
+  }
+  .custom-submit {
+    width: 100%;
+    border: none;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--kid-accent), #9b6fe0);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 15px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(124,111,224,0.35);
+    transition: transform 0.15s;
+  }
+  .custom-submit:active:not(:disabled) { transform: scale(0.97); }
+  .custom-request button:disabled,
+  .custom-request input:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+  }
+
   /* Rejected flash */
   .rejected-flash {
     position: fixed;
@@ -562,9 +658,35 @@
     font-weight: 600;
     color: var(--parent-sub);
     display: flex;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    gap: 12px;
   }
+  .weekly-setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(74,222,128,0.15);
+  }
+  .weekly-setting label {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .weekly-select {
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(74,222,128,0.35);
+    border-radius: var(--radius-sm);
+    color: var(--parent-text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .weekly-select option { color: #0d1f1a; }
 
   .spacer { height: 32px; }
 
@@ -727,6 +849,23 @@
           <div class="req-btn-tickets">🎟️ 4枚</div>
         </button>
       </div>
+
+      <div class="custom-request">
+        <div class="custom-title">ほかの時間で申請（15分単位）</div>
+        <div class="custom-stepper">
+          <button type="button" class="step-btn" id="custom-minus" onclick="stepCustom(-15)" aria-label="15分減らす">−</button>
+          <div class="custom-input-wrap">
+            <input type="number" class="custom-input" id="custom-minutes"
+                   value="90" min="15" step="15" inputmode="numeric"
+                   oninput="updateCustomSummary(false)" onchange="normalizeCustom()" onblur="normalizeCustom()"
+                   aria-label="使う時間（分）">
+            <span class="custom-unit">分</span>
+          </div>
+          <button type="button" class="step-btn" id="custom-plus" onclick="stepCustom(15)" aria-label="15分増やす">＋</button>
+        </div>
+        <div class="custom-summary" id="custom-summary"></div>
+        <button type="button" class="custom-submit" id="custom-submit" onclick="requestCustom()">この時間で申請する</button>
+      </div>
     </div>
     <div class="spacer"></div>
   </div>
@@ -813,7 +952,19 @@
 
     <!-- Weekly info -->
     <div class="weekly-info" id="weekly-info">
-      📅 <span id="weekly-info-text">読み込み中…</span>
+      <div>📅 <span id="weekly-info-text">読み込み中…</span></div>
+      <div class="weekly-setting">
+        <label for="week-start-select">週の開始曜日<br>（この日に週間チケットを追加）</label>
+        <select class="weekly-select" id="week-start-select" onchange="setWeekStartDay(this.value)">
+          <option value="0">日曜日</option>
+          <option value="1" selected>月曜日</option>
+          <option value="2">火曜日</option>
+          <option value="3">水曜日</option>
+          <option value="4">木曜日</option>
+          <option value="5">金曜日</option>
+          <option value="6">土曜日</option>
+        </select>
+      </div>
     </div>
 
     <!-- Requests -->
@@ -856,6 +1007,9 @@ document.addEventListener('touchend', (e) => {
 // STATE
 // =============================================
 let sbClient, tickets = 0, pendingRequestId = null;
+let weekStartDay = 1;        // 週の開始曜日（0=日 … 6=土）。DBの week_start_day と同期
+let lastWeeklyGrant = null;  // 最終付与日（ISO文字列）
+const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
 let channel; // Realtime channel
 
 // =============================================
@@ -899,10 +1053,12 @@ async function loadState() {
 
     if (cfg) {
       tickets = cfg.tickets;
+      weekStartDay = Number.isInteger(cfg.week_start_day) ? cfg.week_start_day : 1;
+      lastWeeklyGrant = cfg.last_weekly_grant;
       checkWeeklyReset(cfg);
       renderTickets();
       renderParentTickets();
-      renderWeeklyInfo(cfg.last_weekly_grant);
+      renderWeeklyInfo();
     }
 
     // ── ③ 保留中の申請を取得 ──────────────────────────────
@@ -935,16 +1091,16 @@ async function loadState() {
 // =============================================
 async function checkWeeklyReset(cfg) {
   const now = new Date();
-  const monday = getThisMonday(now);
+  const weekStart = getWeekStart(now, weekStartDay);
   const lastGrant = cfg.last_weekly_grant ? new Date(cfg.last_weekly_grant) : null;
 
-  // 最終付与日が今週月曜日より前なら追加
-  if (!lastGrant || lastGrant < monday) {
+  // 最終付与日が「今週の開始日」より前なら追加
+  if (!lastGrant || lastGrant < weekStart) {
     const newTickets = cfg.tickets + 40;
     const [r1] = await Promise.all([
       sbClient.from('game_config').update({
         tickets: newTickets,
-        last_weekly_grant: monday.toISOString()
+        last_weekly_grant: weekStart.toISOString()
       }).eq('id', 1),
       sbClient.from('ticket_history').insert({
         action: 'weekly',
@@ -955,18 +1111,20 @@ async function checkWeeklyReset(cfg) {
 
     if (!r1.error) {
       tickets = newTickets;
+      lastWeeklyGrant = weekStart.toISOString();
       renderTickets();
       renderParentTickets();
+      renderWeeklyInfo();
       showToast('🎉 週間チケット40枚が追加されました！おつかれさま');
     }
   }
 }
 
-function getThisMonday(date) {
+// 指定した曜日（startDay: 0=日〜6=土）を開始日とする「今週の開始日 0:00」を返す
+function getWeekStart(date, startDay) {
   const d = new Date(date);
-  const day = d.getDay(); // 0=Sun, 1=Mon...
-  const diff = -day; // 今週の日曜日に戻す
-  d.setDate(d.getDate() + diff);
+  const diff = (d.getDay() - startDay + 7) % 7; // 開始曜日から何日経ったか
+  d.setDate(d.getDate() - diff);
   d.setHours(0, 0, 0, 0);
   return d;
 }
@@ -982,9 +1140,11 @@ function subscribeRealtime() {
     }, (payload) => {
       if (payload.new) {
         tickets = payload.new.tickets;
+        weekStartDay = Number.isInteger(payload.new.week_start_day) ? payload.new.week_start_day : 1;
+        lastWeeklyGrant = payload.new.last_weekly_grant;
         renderTickets();
         renderParentTickets();
-        renderWeeklyInfo(payload.new.last_weekly_grant);
+        renderWeeklyInfo();
       }
     })
     .on('postgres_changes', {
@@ -1033,6 +1193,11 @@ function renderTickets() {
   const h = Math.floor(mins / 60), m = mins % 60;
   document.getElementById('ticket-time-display').textContent =
     h > 0 ? `${h}時間${m > 0 ? m + '分' : ''}` : `${m}分`;
+
+  // 残り枚数が変わったら自由入力の上限・表示も更新
+  const customInput = document.getElementById('custom-minutes');
+  if (customInput) customInput.value = clampCustomMinutes(customInput.value);
+  updateCustomSummary();
 }
 
 function renderParentTickets() {
@@ -1043,14 +1208,42 @@ function renderParentTickets() {
     h > 0 ? `${h}時間${m > 0 ? m + '分' : ''}` : `${m}分`;
 }
 
-function renderWeeklyInfo(lastGrant) {
-  if (!lastGrant) return;
-  const d = new Date(lastGrant);
-  const nextDate = new Date(d);
+function renderWeeklyInfo() {
+  // 次回付与日 = 今週の開始日 + 7日
+  const nextDate = getWeekStart(new Date(), weekStartDay);
   nextDate.setDate(nextDate.getDate() + 7);
   const opts = { month: 'numeric', day: 'numeric', weekday: 'short' };
   document.getElementById('weekly-info-text').textContent =
-    `今週の週間チケット（40枚）は付与済みです。次回付与: ${nextDate.toLocaleDateString('ja-JP', opts)}`;
+    `毎週${DAY_NAMES[weekStartDay]}曜日に40枚が自動追加されます。次回: ${nextDate.toLocaleDateString('ja-JP', opts)}`;
+  document.getElementById('week-start-select').value = String(weekStartDay);
+}
+
+// 保護者画面：週の開始曜日を変更
+async function setWeekStartDay(value) {
+  const day = parseInt(value, 10);
+  if (!Number.isInteger(day) || day < 0 || day > 6 || day === weekStartDay) return;
+
+  const now = new Date();
+  const payload = { week_start_day: day };
+
+  // 今週分をすでに付与済みなら、曜日を変えた直後に二重付与されないよう
+  // 最終付与日を新しい週の開始日に揃える（次の付与は来週の新しい開始曜日）
+  const alreadyGranted = lastWeeklyGrant &&
+    new Date(lastWeeklyGrant) >= getWeekStart(now, weekStartDay);
+  if (alreadyGranted) payload.last_weekly_grant = getWeekStart(now, day).toISOString();
+
+  const { error } = await sbClient.from('game_config').update(payload).eq('id', 1);
+  if (error) {
+    console.error('[setWeekStartDay]', error);
+    document.getElementById('week-start-select').value = String(weekStartDay); // 元に戻す
+    showToast('⚠️ 保存できません。SQLで week_start_day 列を追加してください');
+    return;
+  }
+
+  weekStartDay = day;
+  if (payload.last_weekly_grant) lastWeeklyGrant = payload.last_weekly_grant;
+  renderWeeklyInfo();
+  showToast(`✅ 毎週${DAY_NAMES[day]}曜日に変更しました`);
 }
 
 // =============================================
@@ -1088,10 +1281,53 @@ function hidePendingBanner() {
   document.getElementById('pending-banner').classList.remove('visible');
 }
 
+// 申請中は、定型ボタンも自由入力欄もすべて操作不可にする
 function disableReqButtons(disabled) {
-  [1,2,3,4].forEach(i => {
-    document.getElementById(`req-${i}`).disabled = disabled;
-  });
+  document.querySelectorAll('.req-btn, .custom-request button, .custom-request input')
+    .forEach(el => { el.disabled = disabled; });
+}
+
+// ── 自由入力（15分単位）──────────────────────────────
+function customMaxMinutes() {
+  return Math.max(15, tickets * 15); // 残りチケットで使える最大時間
+}
+
+// 入力値を「15分単位に切り上げ」て 15〜最大 の範囲に収める
+function clampCustomMinutes(raw) {
+  let v = parseInt(raw, 10);
+  if (!Number.isFinite(v) || v < 15) v = 15;
+  v = Math.ceil(v / 15) * 15;
+  return Math.min(v, customMaxMinutes());
+}
+
+function stepCustom(delta) {
+  const input = document.getElementById('custom-minutes');
+  input.value = clampCustomMinutes((parseInt(input.value, 10) || 15) + delta);
+  updateCustomSummary(false);
+}
+
+function normalizeCustom() {
+  const input = document.getElementById('custom-minutes');
+  input.value = clampCustomMinutes(input.value);
+  updateCustomSummary(false);
+}
+
+function updateCustomSummary() {
+  const input = document.getElementById('custom-minutes');
+  const summary = document.getElementById('custom-summary');
+  if (!input || !summary) return;
+  const mins = clampCustomMinutes(input.value);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  const timeStr = h > 0 ? `${h}時間${m > 0 ? m + '分' : ''}` : `${m}分`;
+  summary.textContent = `${timeStr} ＝ 🎟️ ${mins / 15}枚`;
+}
+
+function requestCustom() {
+  normalizeCustom();
+  const mins = clampCustomMinutes(document.getElementById('custom-minutes').value);
+  const amount = mins / 15;
+  if (tickets < amount) { showToast(`チケットが足りません（残り${tickets}枚）`); return; }
+  requestTickets(amount);
 }
 
 function showRejected() {
