@@ -74,7 +74,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 52px 20px 16px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px 12px;
     background: rgba(0,0,0,0.2);
     backdrop-filter: blur(12px);
     position: sticky;
@@ -103,13 +103,25 @@
   /* ===== KID SCREEN ===== */
   #kid-screen {
     background: linear-gradient(160deg, #1a1a4e 0%, #0f0f2e 60%, #1e0f3e 100%);
+    height: 100dvh;          /* スクロールせず1画面に収める */
+    overflow: hidden;
   }
+  #kid-screen .scroll-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;        /* 万一収まらない極小画面だけスクロール */
+  }
+  #kid-screen .spacer { display: none; }
 
   .ticket-hero {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 36px 24px 28px;
+    justify-content: center;
+    flex: 1 1 auto;          /* 余った高さを使って中央に配置 */
+    min-height: 0;
+    padding: 8px 24px;
     position: relative;
   }
   .ticket-hero::before {
@@ -122,8 +134,8 @@
     pointer-events: none;
   }
   .ticket-icon {
-    font-size: 56px;
-    margin-bottom: 8px;
+    font-size: clamp(30px, 6dvh, 52px);
+    margin-bottom: 2px;
     filter: drop-shadow(0 0 20px rgba(245,200,66,0.5));
     animation: float 3s ease-in-out infinite;
   }
@@ -132,14 +144,14 @@
     50% { transform: translateY(-8px); }
   }
   .ticket-count-label {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--kid-sub);
     letter-spacing: 0.5px;
-    margin-bottom: 4px;
+    margin-bottom: 0;
   }
   .ticket-count {
-    font-size: 96px;
+    font-size: clamp(56px, 11dvh, 96px);
     font-weight: 900;
     color: var(--kid-gold);
     line-height: 1;
@@ -150,16 +162,16 @@
     transform: scale(1.15);
   }
   .ticket-unit {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 800;
     color: var(--kid-gold2);
-    margin-top: 4px;
+    margin-top: 2px;
   }
   .ticket-time {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--kid-sub);
-    margin-top: 8px;
+    margin-top: 4px;
   }
 
   /* Pending banner */
@@ -170,8 +182,8 @@
     background: rgba(124,111,224,0.2);
     border: 1.5px solid rgba(124,111,224,0.4);
     border-radius: var(--radius-md);
-    margin: 0 20px 16px;
-    padding: 14px 18px;
+    margin: 0 20px 8px;
+    padding: 10px 16px;
     font-size: 14px;
     font-weight: 700;
     color: var(--kid-accent2);
@@ -191,19 +203,19 @@
 
   /* Request buttons */
   .request-section {
-    padding: 4px 20px 20px;
-    flex: 1;
+    padding: 4px 20px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    flex: 0 0 auto;
   }
   .request-section-title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--kid-sub);
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .request-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(4, 1fr);   /* 4つを横1列に */
+    gap: 8px;
   }
   .req-btn {
     background: var(--kid-card);
@@ -212,11 +224,11 @@
     color: var(--kid-text);
     font-family: inherit;
     cursor: pointer;
-    padding: 20px 12px;
+    padding: 14px 2px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     transition: all 0.18s;
     box-shadow: var(--shadow-sm);
     position: relative;
@@ -238,39 +250,37 @@
     filter: grayscale(0.5);
   }
   .req-btn-time {
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 900;
     color: var(--kid-gold);
-  }
-  .req-btn-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--kid-sub);
+    line-height: 1;
+    white-space: nowrap;
   }
   .req-btn-tickets {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--kid-accent2);
     background: rgba(124,111,224,0.15);
     border-radius: 50px;
-    padding: 3px 10px;
+    padding: 3px 8px;
+    white-space: nowrap;
   }
 
   /* 自由入力（15分単位） */
   .custom-request {
-    margin-top: 16px;
+    margin-top: 10px;
     background: var(--kid-card);
     border: 2px solid rgba(124,111,224,0.3);
     border-radius: var(--radius-lg);
-    padding: 18px 16px 16px;
+    padding: 10px 14px 12px;
     box-shadow: var(--shadow-sm);
   }
   .custom-title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--kid-sub);
     text-align: center;
-    margin-bottom: 12px;
+    margin-bottom: 6px;
   }
   .custom-stepper {
     display: flex;
@@ -279,7 +289,7 @@
     gap: 14px;
   }
   .step-btn {
-    width: 54px; height: 54px;
+    width: 46px; height: 46px;
     border-radius: 50%;
     border: 2px solid rgba(124,111,224,0.5);
     background: rgba(124,111,224,0.15);
@@ -307,7 +317,7 @@
     border-radius: 0;
     color: var(--kid-gold);
     font-family: inherit;
-    font-size: 38px;
+    font-size: 32px;
     font-weight: 900;
     text-align: center;
     padding: 0 0 2px;
@@ -322,24 +332,29 @@
     font-weight: 800;
     color: var(--kid-gold2);
   }
+  .custom-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
   .custom-summary {
-    text-align: center;
+    flex: 1;
     font-size: 13px;
     font-weight: 700;
     color: var(--kid-accent2);
-    margin: 12px 0 14px;
-    min-height: 1.4em;
+    line-height: 1.3;
   }
   .custom-submit {
-    width: 100%;
+    flex: 0 0 auto;
     border: none;
     border-radius: var(--radius-md);
     background: linear-gradient(135deg, var(--kid-accent), #9b6fe0);
     color: #fff;
     font-family: inherit;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
-    padding: 15px;
+    padding: 12px 18px;
     cursor: pointer;
     box-shadow: 0 6px 18px rgba(124,111,224,0.35);
     transition: transform 0.15s;
@@ -830,22 +845,18 @@
       <div class="request-grid">
         <button class="req-btn" onclick="requestTickets(1)" id="req-1">
           <div class="req-btn-time">15分</div>
-          <div class="req-btn-label">15分プレイ</div>
           <div class="req-btn-tickets">🎟️ 1枚</div>
         </button>
         <button class="req-btn" onclick="requestTickets(2)" id="req-2">
           <div class="req-btn-time">30分</div>
-          <div class="req-btn-label">30分プレイ</div>
           <div class="req-btn-tickets">🎟️ 2枚</div>
         </button>
         <button class="req-btn" onclick="requestTickets(3)" id="req-3">
           <div class="req-btn-time">45分</div>
-          <div class="req-btn-label">45分プレイ</div>
           <div class="req-btn-tickets">🎟️ 3枚</div>
         </button>
         <button class="req-btn" onclick="requestTickets(4)" id="req-4">
           <div class="req-btn-time">60分</div>
-          <div class="req-btn-label">60分プレイ</div>
           <div class="req-btn-tickets">🎟️ 4枚</div>
         </button>
       </div>
@@ -863,8 +874,10 @@
           </div>
           <button type="button" class="step-btn" id="custom-plus" onclick="stepCustom(15)" aria-label="15分増やす">＋</button>
         </div>
-        <div class="custom-summary" id="custom-summary"></div>
-        <button type="button" class="custom-submit" id="custom-submit" onclick="requestCustom()">この時間で申請する</button>
+        <div class="custom-actions">
+          <div class="custom-summary" id="custom-summary"></div>
+          <button type="button" class="custom-submit" id="custom-submit" onclick="requestCustom()">申請する</button>
+        </div>
       </div>
     </div>
     <div class="spacer"></div>
